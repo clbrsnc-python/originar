@@ -151,7 +151,7 @@ def render_page_shell(active_key: str, page_title: str) -> None:
         )
     elif oauth_url:
         auth_html = (
-            f'<a class="originar-google-btn" href="{oauth_url}" target="_top">'
+            f'<a class="originar-google-btn" href="{oauth_url}" target="_blank" rel="noopener noreferrer">'
             f"{GOOGLE_G_SVG}<span>Sign in with Google</span></a>"
         )
     else:

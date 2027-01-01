@@ -8,7 +8,13 @@ from pathlib import Path
 import streamlit as st
 
 from config import get_settings
-from core.authentication import build_google_oauth_url, create_guest_user, exchange_google_code
+from core.authentication import (
+    build_google_oauth_url,
+    create_guest_user,
+    create_signed_oauth_state,
+    exchange_google_code,
+    verify_signed_oauth_state,
+)
 from core.database import get_db_session, init_db
 
 
@@ -77,7 +83,7 @@ def ensure_session_user() -> None:
     if "originar_user" not in st.session_state:
         st.session_state["originar_user"] = create_guest_user()
     if "oauth_state" not in st.session_state:
-        st.session_state["oauth_state"] = secrets.token_urlsafe(16)
+        st.session_state["oauth_state"] = create_signed_oauth_state()
 
 
 def render_page_shell(active_key: str, page_title: str) -> None:
@@ -94,13 +100,15 @@ def render_page_shell(active_key: str, page_title: str) -> None:
     oauth_code = st.query_params.get("code")
     oauth_state = st.query_params.get("state")
     if oauth_code and settings.google_oauth_configured:
-        if oauth_state == st.session_state.get("oauth_state"):
+        if verify_signed_oauth_state(oauth_state):
             try:
                 init_db()
                 with get_db_session() as db:
                     st.session_state["originar_user"] = exchange_google_code(oauth_code, db)
             except Exception as exc:
                 st.error(f"Google Sign-In failed: {type(exc).__name__}")
+        else:
+            st.warning("Google Sign-In state expired or was invalid. Please try signing in again.")
         st.query_params.clear()
 
     if st.query_params.get("auth") == "logout":

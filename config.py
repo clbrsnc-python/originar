@@ -104,7 +104,27 @@ class Settings(BaseSettings):
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    """Return cached application settings instance."""
+    """Return cached application settings instance, syncing Streamlit secrets if present."""
+    try:
+        import streamlit as st
+
+        for key in (
+            "APP_ENV",
+            "APP_SECRET_KEY",
+            "DATABASE_URL",
+            "OPENALEX_API_KEY",
+            "OPENALEX_MAILTO",
+            "SEMANTIC_SCHOLAR_API_KEY",
+            "BRAVE_SEARCH_API_KEY",
+            "GOOGLE_CLIENT_ID",
+            "GOOGLE_CLIENT_SECRET",
+            "GOOGLE_REDIRECT_URI",
+        ):
+            if key not in os.environ and key in st.secrets:
+                os.environ[key] = str(st.secrets[key])
+    except Exception:
+        pass
+
     settings = Settings()
     settings.ensure_directories()
     return settings

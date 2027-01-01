@@ -1,6 +1,9 @@
 """Google OAuth 2.0 authentication and Guest Temporary Mode."""
 
+import hashlib
+import hmac
 import secrets
+import time
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
@@ -24,7 +27,39 @@ class SessionUser:
     guest_session_id: str | None = None
 
 
-def build_google_oauth_url(state_token: str) -> str | None:
+def create_signed_oauth_state() -> str:
+    """Create a stateless HMAC-signed OAuth state token valid across Streamlit redirects."""
+    settings = get_settings()
+    ts = str(int(time.time()))
+    nonce = secrets.token_urlsafe(8)
+    payload = f"{ts}.{nonce}"
+    sig = hmac.new(
+        settings.app_secret_key.encode("utf-8"),
+        payload.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()[:24]
+    return f"{payload}.{sig}"
+
+
+def verify_signed_oauth_state(state_token: str | None, max_age_seconds: int = 900) -> bool:
+    """Verify HMAC signature and expiry of the returned OAuth state token."""
+    if not state_token or state_token.count(".") != 2:
+        return False
+    ts_str, nonce, sig = state_token.split(".", 2)
+    if not ts_str.isdigit():
+        return False
+    if abs(int(time.time()) - int(ts_str)) > max_age_seconds:
+        return False
+    settings = get_settings()
+    expected = hmac.new(
+        settings.app_secret_key.encode("utf-8"),
+        f"{ts_str}.{nonce}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()[:24]
+    return hmac.compare_digest(sig, expected)
+
+
+def build_google_oauth_url(state_token: str | None = None) -> str | None:
     """Build a Google OAuth 2.0 authorization URL when credentials are configured."""
     settings = get_settings()
     if not settings.google_oauth_configured:
@@ -37,7 +72,7 @@ def build_google_oauth_url(state_token: str) -> str | None:
         "scope": "openid email profile",
         "access_type": "online",
         "prompt": "select_account",
-        "state": state_token,
+        "state": state_token or create_signed_oauth_state(),
     }
     return f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
 

@@ -1,16 +1,20 @@
 """Database engine, session management, and SQLite pragma setup."""
 
 from contextlib import contextmanager
+import threading
 from typing import Generator
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 from config import get_settings
 
 
 Base = declarative_base()
+_INIT_LOCK = threading.Lock()
+_INITIALIZED = False
 
 
 @event.listens_for(Engine, "connect")
@@ -37,10 +41,24 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, futu
 
 
 def init_db(target_engine: Engine | None = None) -> None:
-    """Create all database tables if they do not exist."""
+    """Create all database tables safely (thread-safe and idempotent)."""
+    global _INITIALIZED
     import core.models  # noqa: F401
 
-    Base.metadata.create_all(bind=target_engine or engine)
+    if target_engine is None and _INITIALIZED:
+        return
+
+    with _INIT_LOCK:
+        if target_engine is None and _INITIALIZED:
+            return
+        try:
+            Base.metadata.create_all(bind=target_engine or engine, checkfirst=True)
+            if target_engine is None:
+                _INITIALIZED = True
+        except OperationalError:
+            # Handle concurrent first-boot table creation gracefully
+            if target_engine is None:
+                _INITIALIZED = True
 
 
 @contextmanager

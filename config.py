@@ -1,7 +1,9 @@
 """Application configuration for Originar."""
 
 from functools import lru_cache
+import os
 from pathlib import Path
+import tempfile
 from typing import Literal
 
 from pydantic import Field
@@ -9,6 +11,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parent
+
+
+def _default_sqlite_url() -> str:
+    target_dir = BASE_DIR if os.access(BASE_DIR, os.W_OK) else Path(tempfile.gettempdir())
+    return f"sqlite:///{(target_dir / 'originar.db').as_posix()}"
 
 
 class Settings(BaseSettings):
@@ -36,7 +43,7 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = Field(
-        default=f"sqlite:///{(BASE_DIR / 'originar.db').as_posix()}",
+        default_factory=_default_sqlite_url,
         alias="DATABASE_URL",
     )
 

@@ -56,7 +56,7 @@ div[data-testid="stAppViewBlockContainer"],
     max-width: 1200px !important;
 }
 
-/* Thick Sticky Deep Peacock-Teal Header */
+/* Thick Sticky Navy-to-Teal Header matching New Analysis panel headers */
 .originar-sticky-header {
     position: sticky;
     top: 0;
@@ -64,9 +64,9 @@ div[data-testid="stAppViewBlockContainer"],
     width: 100vw;
     margin-left: calc(50% - 50vw);
     margin-right: calc(50% - 50vw);
-    background: linear-gradient(135deg, #013B3D 0%, #03595B 52%, #057173 100%);
-    border-bottom: 3px solid var(--orig-header-border);
-    box-shadow: 0 3px 12px rgba(1, 44, 46, 0.24);
+    background: linear-gradient(90deg, #0B2C52 0%, #03595B 100%);
+    border-bottom: 3px solid #071E38;
+    box-shadow: 0 3px 12px rgba(11, 44, 82, 0.24);
     padding: 12px 20px;
     box-sizing: border-box;
 }
@@ -191,12 +191,14 @@ div[data-testid="stAppViewBlockContainer"],
     font-size: 0.88rem;
 }
 
-/* Landing Hero */
+/* Landing Hero with sweeping teal-wave accent */
 .originar-landing-hero {
-    background: linear-gradient(135deg, #FFFFFF 0%, #F4FAFB 60%, #E7F5F6 100%);
+    background:
+        radial-gradient(circle at 88% 22%, rgba(15, 154, 149, 0.14) 0%, rgba(15, 154, 149, 0) 48%),
+        linear-gradient(135deg, #FFFFFF 0%, #F4FAFB 58%, #E1F2F3 100%);
     border: 1px solid var(--orig-border);
-    border-radius: 10px;
-    padding: 32px 36px;
+    border-radius: 12px;
+    padding: 34px 38px;
     margin-top: 22px;
     margin-bottom: 22px;
     display: flex;
@@ -204,6 +206,7 @@ div[data-testid="stAppViewBlockContainer"],
     justify-content: space-between;
     gap: 28px;
     flex-wrap: nowrap;
+    box-shadow: 0 4px 16px rgba(11, 44, 82, 0.06);
 }
 
 @media (max-width: 860px) {
@@ -341,14 +344,14 @@ div[data-testid="stAppViewBlockContainer"],
     margin-top: 0;
 }
 
-/* Deep Peacock-Teal Footer matching header */
+/* Navy-to-Teal Footer matching sticky header */
 .originar-footer {
     width: 100vw;
     margin-left: calc(50% - 50vw);
     margin-right: calc(50% - 50vw);
     margin-top: 44px;
-    background: linear-gradient(135deg, #013B3D 0%, #03595B 52%, #057173 100%);
-    border-top: 3px solid var(--orig-header-border);
+    background: linear-gradient(90deg, #0B2C52 0%, #03595B 100%);
+    border-top: 3px solid #071E38;
     color: #E3F5F6;
     padding: 22px 32px;
     box-sizing: border-box;

@@ -1,0 +1,34 @@
+# Core Web & Config
+streamlit>=1.38.0
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+
+# Database & Migrations
+sqlalchemy>=2.0.30
+alembic>=1.13.0
+
+# Document Extraction & Processing
+pymupdf>=1.24.0
+python-docx>=1.1.2
+nltk>=3.8.1
+
+# Similarity Detection
+datasketch>=1.6.5
+rapidfuzz>=3.9.0
+# Optional local semantic similarity (CPU):
+# sentence-transformers>=3.0.0
+
+# Networking & Source Retrieval
+httpx>=0.27.0
+beautifulsoup4>=4.12.3
+duckduckgo-search>=6.0.0
+
+# Security & Auth
+argon2-cffi>=23.1.0
+authlib>=1.3.1
+
+# Reporting
+reportlab>=4.2.0
+
+# Testing
+pytest>=8.2.0
